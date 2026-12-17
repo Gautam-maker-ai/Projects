@@ -1,0 +1,17 @@
+const products=[
+{id:1,name:"Canon DSLR Camera",category:"Camera",price:450,icon:"bi-camera",place:"Ambala Cantt"},
+{id:2,name:"MacBook Air Laptop",category:"Electronics",price:900,icon:"bi-laptop",place:"Mohali"},
+{id:3,name:"Modern Study Chair",category:"Furniture",price:200,icon:"bi-person-workspace",place:"Chandigarh"},
+{id:4,name:"Cordless Power Drill",category:"Tools",price:300,icon:"bi-tools",place:"Patiala"},
+{id:5,name:"Bluetooth Speaker",category:"Electronics",price:150,icon:"bi-speaker",place:"Ambala"},
+{id:6,name:"Wooden Study Table",category:"Furniture",price:250,icon:"bi-table",place:"Mohali"}
+];
+let selected=products[0];
+function renderProducts(){const q=(document.getElementById('productSearch')?.value||'').toLowerCase();const c=document.getElementById('filterCategory')?.value||'';const list=products.filter(p=>(p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q))&&(!c||p.category===c));document.getElementById('productGrid').innerHTML=list.map(p=>`<div class="col-sm-6 col-lg-4"><article class="product-card"><div class="product-image"><i class="bi ${p.icon}"></i></div><div class="product-body"><div class="d-flex justify-content-between align-items-center"><span class="status available">Available</span><span class="product-meta">${p.category}</span></div><h5 class="mt-3">${p.name}</h5><div class="product-meta"><i class="bi bi-geo-alt"></i> ${p.place}</div><div class="d-flex justify-content-between align-items-center mt-2"><div class="price">₹${p.price} <small>/ day</small></div><button class="btn btn-outline-primary btn-sm rounded-pill" onclick="selectProduct(${p.id})">View details</button></div></div></article></div>`).join('')||'<p class="muted">No matching products found.</p>'}
+function selectProduct(id){selected=products.find(p=>p.id===id);document.getElementById('detailName').textContent=selected.name;document.getElementById('detailPrice').textContent='₹'+selected.price;document.getElementById('detailIcon').className='bi '+selected.icon;calculate();document.getElementById('detail').scrollIntoView({behavior:'smooth'})}
+function calculate(){const s=document.getElementById('startDate').value,e=document.getElementById('endDate').value;if(!s||!e){document.getElementById('estimate').textContent='₹0';return}const days=Math.ceil((new Date(e)-new Date(s))/86400000)+1;document.getElementById('estimate').textContent=days>0?'₹'+(days*selected.price).toLocaleString('en-IN'):'Invalid dates'}
+function requestBooking(){const s=document.getElementById('startDate').value,e=document.getElementById('endDate').value;if(!s||!e||new Date(e)<new Date(s)){showToast('Please select a valid rental date range.');return}showToast('Demo booking request prepared. Connect PHP/MySQL to save it.')}
+function applySearch(){document.getElementById('productSearch').value=document.getElementById('heroSearch').value;document.getElementById('filterCategory').value=document.getElementById('heroCategory').value;renderProducts();document.getElementById('products').scrollIntoView({behavior:'smooth'})}
+function categoryClick(c){document.getElementById('filterCategory').value=c;setTimeout(renderProducts,100)}
+function showToast(msg){document.getElementById('toastText').textContent=msg;bootstrap.Toast.getOrCreateInstance(document.getElementById('liveToast')).show()}
+renderProducts();
